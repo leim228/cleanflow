@@ -245,14 +245,25 @@ export default memo(function Hero3D({ className }: { className?: string }) {
     }
 
     // ——— пузыри ———
+    // Пузыри: единая геометрия + материал на все, разный размер через scale.
+    // Так десятки пузырей стоят почти ничего по памяти/рендеру.
+    const BUBBLE_COUNT = 40;
+    const bubbleGeo = new THREE.SphereGeometry(1, 16, 12);
+    const bubbleMaterial = bubbleMat();
     const bubbles: THREE.Mesh[] = [];
     const bSpeed: number[] = [];
-    for (let i = 0; i < 14; i++) {
-      const r = 0.1 + Math.random() * 0.3;
-      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), bubbleMat());
-      b.position.set(-2.8 + Math.random() * 5.6, -1.2 + Math.random() * 3.2, -1.2 + Math.random() * 2.6);
+    const bPhase: number[] = [];
+    const bDrift: number[] = [];
+    for (let i = 0; i < BUBBLE_COUNT; i++) {
+      const r = 0.05 + Math.random() * 0.22;
+      const b = new THREE.Mesh(bubbleGeo, bubbleMaterial);
+      b.scale.setScalar(r);
+      b.position.set(-3.2 + Math.random() * 6.4, -1.3 + Math.random() * 3.6, -1.4 + Math.random() * 2.8);
+      b.userData.base = r;
       bubbles.push(b);
-      bSpeed.push(0.16 + Math.random() * 0.36);
+      bSpeed.push(0.1 + Math.random() * 0.3);
+      bPhase.push(Math.random() * Math.PI * 2);
+      bDrift.push(0.25 + Math.random() * 0.5);
       root.add(b);
     }
 
@@ -288,9 +299,19 @@ export default memo(function Hero3D({ className }: { className?: string }) {
         s.scale.setScalar(1 + Math.sin(t * 3 + i * 2) * 0.22);
       });
       bubbles.forEach((b, i) => {
+        const base = (b.userData.base as number) || 0.1;
+        const ph = bPhase[i];
         b.position.y += bSpeed[i] * 0.016;
-        b.position.x += Math.sin(t * 1.4 + i) * 0.0015;
-        if (b.position.y > 2.5) b.position.y = -1.25;
+        // Плавный свободный дрейф по кругу — выглядит как случайное движение.
+        b.position.x += Math.sin(t * bDrift[i] + ph) * 0.0016;
+        b.position.z += Math.cos(t * bDrift[i] * 0.8 + ph) * 0.0012;
+        // Лёгкое «дыхание» размера.
+        b.scale.setScalar(base * (1 + Math.sin(t * 1.7 + ph) * 0.12));
+        if (b.position.y > 2.6) {
+          b.position.y = -1.35;
+          b.position.x = -3.2 + Math.random() * 6.4;
+          b.position.z = -1.4 + Math.random() * 2.8;
+        }
       });
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);

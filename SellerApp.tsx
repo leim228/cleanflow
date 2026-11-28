@@ -138,19 +138,22 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
     setEditing(o.id);
     setDraft({
       minutes: o.minutes,
-      price: o.price,
-      date: o.date,
-      slot: o.slot,
+      price: o.offer?.price ?? (o.deal === 'fixed' ? o.fixedPrice ?? o.price : o.price),
+      date: o.offer?.date ?? o.date,
+      slot: o.offer?.slot ?? o.slot,
       note: o.offer?.note ?? '',
     });
   }
 
   function saveOffer() {
     if (!editing) return;
+    const o = orders.find((x) => x.id === editing);
+    // Для сдельной сделки время не оплачивается — его не меняем.
+    const isFixed = o?.deal === 'fixed';
     void updateOrder(editing, {
       status: 'offers',
       offer: {
-        minutes: Math.max(1, Math.round(draft.minutes)),
+        minutes: isFixed && o ? o.minutes : Math.max(1, Math.round(draft.minutes)),
         price: Math.max(0, Math.round(draft.price)),
         date: draft.date,
         slot: draft.slot,
@@ -299,7 +302,11 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
                           effPrice={o.offer?.price ?? o.price}
                         />
                         <div className="order-sum">
-                          <span>{o.offer?.minutes} мин · {o.currency}{o.offer?.price ?? o.price}</span>
+                          <span>
+                            {o.deal === 'fixed'
+                              ? <>фикс {o.currency}{o.offer?.price ?? o.price}</>
+                              : <>{o.offer?.minutes} мин · {o.currency}{o.offer?.price ?? o.price}</>}
+                          </span>
                           <span className="order-phone">{o.clientPhone}</span>
                         </div>
                         <div className="order-actions">
@@ -484,22 +491,32 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
               )}
 
               {/* ——— Форма редактирования ——— */}
-              {editing && (
+              {editing && (() => {
+                const edOrder = orders.find((x) => x.id === editing);
+                const isFixed = edOrder?.deal === 'fixed';
+                return (
                 <div className="order-editor" data-testid="order-editor">
                   <h4>Предложить покупателю</h4>
+                  {isFixed && (
+                    <p className="field-hint">
+                      Сдельная сделка: время не оплачивается — предложите свою цену за уборку.
+                    </p>
+                  )}
                   <div className="ff-row">
+                    {!isFixed && (
+                      <label className="ff">
+                        <span>Время, мин</span>
+                        <input
+                          type="number"
+                          min={10}
+                          value={draft.minutes}
+                          onChange={(e) => setDraft((d) => ({ ...d, minutes: Number(e.target.value) || 0 }))}
+                          data-testid="editor-minutes"
+                        />
+                      </label>
+                    )}
                     <label className="ff">
-                      <span>Время, мин</span>
-                      <input
-                        type="number"
-                        min={10}
-                        value={draft.minutes}
-                        onChange={(e) => setDraft((d) => ({ ...d, minutes: Number(e.target.value) || 0 }))}
-                        data-testid="editor-minutes"
-                      />
-                    </label>
-                    <label className="ff">
-                      <span>Цена, {cfg.currency}</span>
+                      <span>{isFixed ? `Цена за уборку, ${cfg.currency}` : `Цена, ${cfg.currency}`}</span>
                       <input
                         type="number"
                         min={0}
@@ -559,7 +576,8 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
                     </button>
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
 
             <div className="card">
@@ -568,6 +586,7 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
                 <span>Название</span>
                 <input
                   value={cfg.brand}
+                  maxLength={60}
                   onChange={(e) => patch({ brand: e.target.value })}
                   placeholder="Например, Клининг «Сияние»"
                   data-testid="seller-brand"
@@ -586,9 +605,11 @@ export default function SellerApp({ onExit }: { onExit: () => void }) {
                 <span>Условие оплаты</span>
                 <input
                   value={cfg.note ?? ''}
+                  maxLength={280}
                   onChange={(e) => patch({ note: e.target.value })}
                   placeholder="Например, предоплата 50%"
                 />
+                <span className="char-count">{(cfg.note ?? '').length}/280</span>
               </label>
 
               <span className="label ff-label">Куда переводить деньги</span>

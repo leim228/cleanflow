@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 /**
@@ -49,7 +49,7 @@ function cyl(rt: number, rb: number, h: number, seg: number, m: THREE.Material, 
 
 // ——— сцена ———
 
-export default function Hero3D({ className }: { className?: string }) {
+export default memo(function Hero3D({ className }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -314,4 +314,4 @@ export default function Hero3D({ className }: { className?: string }) {
   }, []);
 
   return <div ref={hostRef} className={`hero3d ${className ?? ''}`} aria-hidden="true" />;
-}
+});

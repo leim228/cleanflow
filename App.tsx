@@ -1250,6 +1250,7 @@ export default function App({
                   <span>Комментарий для клинера</span>
                   <input
                     value={comment}
+                    maxLength={200}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Код домофона, где ключи, животные"
                     data-testid="order-comment"
@@ -1261,11 +1262,13 @@ export default function App({
                   <textarea
                     className="wish-input"
                     value={wish}
+                    maxLength={500}
                     onChange={(e) => setWish(e.target.value)}
                     placeholder="Например: не трогать рабочий стол, полить цветы, использовать моющие средства без запаха"
                     rows={3}
                     data-testid="order-wish"
                   />
+                  <span className="char-count">{wish.length}/500</span>
                 </label>
 
                 <div className="card-head spaced"><h3><CalendarDays size={15} /> Дата</h3></div>
@@ -1550,7 +1553,10 @@ export default function App({
                 </>
               )}
               <span className="dot">·</span>
-              <b>≈ {fmtMin(totals.total)}</b>
+              <span className="summary-time">
+                <b>≈ {fmtMin(totals.total)}</b>
+                <small>время предполагаемое, в реальности может быть иначе</small>
+              </span>
             </div>
             <button
               className="btn btn-primary"
@@ -1588,7 +1594,10 @@ export default function App({
             <div className="summary">
               <b>{currency}{Math.round(useFixed ? fixedPrice : totals.price).toLocaleString('ru-RU')}</b>
               <span className="dot">·</span>
-              <b>≈ {fmtMin(totals.total)}</b>
+              <span className="summary-time">
+                <b>≈ {fmtMin(totals.total)}</b>
+                <small>время предполагаемое, в реальности может быть иначе</small>
+              </span>
             </div>
             <div className="footer-actions">
               <button className="btn btn-ghost" onClick={() => setStep(2)}><ArrowLeft size={16} /> Назад</button>

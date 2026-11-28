@@ -12,7 +12,6 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB = path.join(DATA_DIR, 'orders.json');
 const PROOF_DIR = path.join(DATA_DIR, 'proofs');
 
-const MAX_JSON = 2 * 1024 * 1024;      // order payloads
 const MAX_IMAGE = 6 * 1024 * 1024;     // payment proof screenshots
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -46,10 +45,9 @@ function writeOrders() {
 const app = express();
 app.disable('x-powered-by');
 
-// Body parsers for the API only: JSON payloads and raw base64 data URLs
-// (payment screenshots) sent as text/plain.
-app.use('/api', express.text({ type: '*/*', limit: MAX_IMAGE }));
-app.use('/api', express.json({ limit: MAX_JSON }));
+// JSON body parser for the API. Screenshots arrive as base64 data URLs inside
+// JSON, so the larger limit applies to JSON as well.
+app.use('/api', express.json({ limit: MAX_IMAGE }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 

@@ -131,7 +131,8 @@ export default function Hero3D({ className }: { className?: string }) {
 
     // ——— домик-разрез ———
     const house = new THREE.Group();
-    house.position.set(-1.05, -0.1, 0);
+    // Опускаем дом так, чтобы плита пола опиралась на подиум (не «летал»).
+    house.position.set(-1.05, -0.54, 0);
     root.add(house);
     const wall = mat(0xfafcff, 0.75);
     const back = box(2.5, 2, 0.14, wall, 0, 0.32, -0.92);
@@ -170,12 +171,13 @@ export default function Hero3D({ className }: { className?: string }) {
     const mattress = box(1.2, 0.24, 0.72, mat(0xffffff, 0.7));
     mattress.castShadow = true;
     bed.add(mattress);
-    const blanket = box(1.22, 0.14, 0.46, glowMat(0x22d3ee, 0.18), 0, 0.11, 0.13);
+    // Одеяло лежит поверх матраса с небольшим зазором — убираем z-fighting текстур.
+    const blanket = box(1.22, 0.14, 0.46, glowMat(0x22d3ee, 0.18), 0, 0.21, 0.13);
     blanket.castShadow = true;
     bed.add(blanket);
-    const fold = box(1.22, 0.06, 0.14, mat(0xbae6fd, 0.5), 0, 0.17, -0.08);
+    const fold = box(1.22, 0.06, 0.14, mat(0xbae6fd, 0.5), 0, 0.31, -0.08);
     bed.add(fold);
-    const pillow = box(0.34, 0.12, 0.26, mat(0xf1f5f9, 0.65), -0.36, 0.14, -0.13);
+    const pillow = box(0.34, 0.12, 0.26, mat(0xf1f5f9, 0.65), -0.36, 0.24, -0.13);
     pillow.castShadow = true;
     bed.add(pillow);
     const headboard = box(0.12, 0.64, 0.74, mat(0x60a5fa, 0.45), -0.66, 0.16, 0);

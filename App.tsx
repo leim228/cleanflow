@@ -702,7 +702,7 @@ export default function App({
       <main className="main">
         <BubbleTransition playKey={transitionKey}>
         {step === 1 && (
-          <section className="screen" key={`s1-${screenKey}`}>
+          <section className="screen" key={`s1-${step}`}>
             <div className="hero hero-clean">
               <div className="hero-copy">
                 <h1>Что нужно убрать?</h1>
@@ -710,6 +710,35 @@ export default function App({
               </div>
               <Hero3D />
             </div>
+
+            {dealMode === 'both' && fixedPrice > 0 && (
+              <div className="card deal-choice" data-testid="deal-choice">
+                <span className="label">Как считаем сделку</span>
+                <div className="segmented">
+                  <button
+                    className={deal === 'time' ? 'on' : ''}
+                    onClick={() => setDeal('time')}
+                    data-testid="deal-time"
+                  >
+                    По времени
+                    <small>{currency}{Math.round(totals.price).toLocaleString('ru-RU')}</small>
+                  </button>
+                  <button
+                    className={deal === 'fixed' ? 'on' : ''}
+                    onClick={() => setDeal('fixed')}
+                    data-testid="deal-fixed"
+                  >
+                    Сдельная (фикс)
+                    <small>{currency}{fixedPrice.toLocaleString('ru-RU')}</small>
+                  </button>
+                </div>
+                <p className="field-hint">
+                  {deal === 'fixed'
+                    ? 'Фикс за уборку: платите согласованную сумму, время работы не важно.'
+                    : 'Оплата по времени: ставка продавца × фактическое время работы.'}
+                </p>
+              </div>
+            )}
 
             <div className="screen-1-grid">
             <div className="mode-switch" role="tablist" aria-label="Способ выбора">
@@ -752,7 +781,7 @@ export default function App({
                       >
                         <span className="room-top">
                           {photo ? (
-                            <span className="room-photo"><img src={photo} alt={room.name} loading="lazy" /></span>
+                            <span className="room-photo"><img src={photo} alt={room.name} loading="lazy" decoding="async" /></span>
                           ) : (
                             <span className="room-photo room-photo-fallback" />
                           )}
@@ -1110,34 +1139,6 @@ export default function App({
                     {useFixed ? 'фикс за уборку — сдельная сделка' : `при ставке ${currency}${rate} / час`}
                   </div>
                 </div>
-                {dealMode === 'both' && fixedPrice > 0 && (
-                  <div className="card deal-choice" data-testid="deal-choice">
-                    <span className="label">Как считаем сделку</span>
-                    <div className="segmented">
-                      <button
-                        className={deal === 'time' ? 'on' : ''}
-                        onClick={() => setDeal('time')}
-                        data-testid="deal-time"
-                      >
-                        По времени
-                        <small>{currency}{Math.round(totals.price).toLocaleString('ru-RU')}</small>
-                      </button>
-                      <button
-                        className={deal === 'fixed' ? 'on' : ''}
-                        onClick={() => setDeal('fixed')}
-                        data-testid="deal-fixed"
-                      >
-                        Сдельная (фикс)
-                        <small>{currency}{fixedPrice.toLocaleString('ru-RU')}</small>
-                      </button>
-                    </div>
-                    <p className="field-hint">
-                      {deal === 'fixed'
-                        ? 'Фикс за уборку: платите согласованную сумму, время работы не важно.'
-                        : 'Оплата по времени: ставка продавца × фактическое время работы.'}
-                    </p>
-                  </div>
-                )}
                 <div className="card settings">
                   <h3>Условия уборки</h3>
                   <span className="label">Степень загрязнения</span>
@@ -1557,6 +1558,12 @@ export default function App({
                 <b>≈ {fmtMin(totals.total)}</b>
                 <small>время предполагаемое, в реальности может быть иначе</small>
               </span>
+              {(selected.length > 0 || chosenWorks.length > 0) && (
+                <>
+                  <span className="dot">·</span>
+                  <b>{currency}{Math.round(useFixed ? fixedPrice : totals.price).toLocaleString('ru-RU')}</b>
+                </>
+              )}
             </div>
             <button
               className="btn btn-primary"

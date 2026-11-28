@@ -424,6 +424,20 @@ export default function Work3D({ modelId, className }: Scene3DProps) {
     renderer.setSize(w, h);
     host.appendChild(renderer.domElement);
 
+    // Держим рендер-буфер в актуальном размере, иначе canvas мылится при ресайзе.
+    const resize = () => {
+      const nw = host.clientWidth || 120;
+      const nh = host.clientHeight || 120;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(nw, nh, false);
+      camera.aspect = nw / Math.max(1, nh);
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+    window.addEventListener('resize', resize);
+
     scene.add(new THREE.AmbientLight(0xffffff, 0.85));
     const key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(2.5, 4, 3);
@@ -444,6 +458,8 @@ export default function Work3D({ modelId, className }: Scene3DProps) {
     return () => {
       instances.delete(step);
       stopLoop();
+      ro.disconnect();
+      window.removeEventListener('resize', resize);
       renderer.dispose();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;

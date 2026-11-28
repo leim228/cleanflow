@@ -1,6 +1,5 @@
 // @ts-nocheck
-import { useEffect, useRef, useMemo } from 'react';
-import * as THREE from 'three';
+import { memo, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 /*
@@ -389,7 +388,7 @@ function stopLoop() {
  * Одна маленькая 3D-сцена: canvas + три света + модель из примитивов.
  * Модель слегка покачивается, камера смотрит сверху-спереди.
  */
-export default function Work3D({ modelId, className }: Scene3DProps) {
+export default memo(function Work3D({ modelId, className }: Scene3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -473,4 +472,4 @@ export default function Work3D({ modelId, className }: Scene3DProps) {
   }, [modelId]);
 
   return <div ref={hostRef} className={`work3d ${className ?? ''}`} aria-hidden="true" />;
-}
+});

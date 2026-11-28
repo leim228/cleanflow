@@ -256,6 +256,22 @@ export default function Hero3D({ className }: { className?: string }) {
 
     const clock = new THREE.Clock();
     let raf = 0;
+
+    // Держим буфер рендера в актуальном размере контейнера: без этого canvas
+    // создаётся в размере первого кадра и потом растягивается → «мыло».
+    const resize = () => {
+      const nw = host.clientWidth || 320;
+      const nh = host.clientHeight || 220;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(nw, nh, false);
+      camera.aspect = nw / Math.max(1, nh);
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+    window.addEventListener('resize', resize);
+
     const tick = () => {
       const t = clock.getElapsedTime();
       root.rotation.y = Math.sin(t * 0.22) * 0.46;
@@ -281,6 +297,8 @@ export default function Hero3D({ className }: { className?: string }) {
 
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener('resize', resize);
       renderer.dispose();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
